@@ -1,0 +1,18 @@
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.idea
+*.iml
+out/
+.vscode/
+HELP.md
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# perf raw outputs (summary files under perf/results are committed explicitly)
+perf/results/*.raw.*
+.claude/settings.local.json
