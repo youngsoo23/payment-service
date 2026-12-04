@@ -15,6 +15,9 @@ Java 21, Spring Boot 4.0.x, Spring Data JPA, PostgreSQL 17, Flyway, Gradle, JUni
 - 로컬 인프라: `docker compose -f infra/docker-compose.yml up -d`
 - 실행: `./gradlew bootRun`
 
+## 테이블 규칙
+- 모든 테이블은 `created_at`, `creator`, `updated_at`, `updator` 컬럼을 가진다. 엔티티는 `common.persistence.BaseEntity`를 상속한다.
+
 ## 작업 원칙
 - 승인 없이 구현을 시작하지 않는다. 설계/계획 → 개발자 승인 → 구현.
 - 아키텍처 변경, 기술 도입(Redis, Kafka 등), 의존성 추가, 스키마 변경은 이유와 대안을 먼저 제시하고 승인받는다.

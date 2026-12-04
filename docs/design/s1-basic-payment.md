@@ -39,6 +39,8 @@ Payment: READY → IN_PROGRESS → DONE → (PARTIAL_CANCELED | CANCELED)
 - 전이는 도메인 객체 메서드 안에서만 허용하고, 허용되지 않은 전이는 예외로 막는다.
 - `UNKNOWN` 상태는 S2에서 추가, 복구는 S6.
 
+모든 테이블은 감사 컬럼 `created_at`, `creator`, `updated_at`, `updator`를 가진다.
+
 | 테이블 | 주요 컬럼 |
 |---|---|
 | `product` | id, name, price |

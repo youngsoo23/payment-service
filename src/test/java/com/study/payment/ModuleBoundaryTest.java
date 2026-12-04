@@ -1,0 +1,51 @@
+package com.study.payment;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "com.study.payment", importOptions = ImportOption.DoNotIncludeTests.class)
+class ModuleBoundaryTest {
+
+	@ArchTest
+	static final ArchRule inventoryIsUsedOnlyThroughApplication = noClasses().that()
+		.resideOutsideOfPackage("com.study.payment.inventory..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.inventory.api..", "com.study.payment.inventory.domain..",
+				"com.study.payment.inventory.infra..");
+
+	@ArchTest
+	static final ArchRule orderIsUsedOnlyThroughApplication = noClasses().that()
+		.resideOutsideOfPackage("com.study.payment.order..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.order.api..", "com.study.payment.order.domain..",
+				"com.study.payment.order.infra..");
+
+	@ArchTest
+	static final ArchRule inventoryDoesNotDependOnOrder = noClasses().that()
+		.resideInAPackage("com.study.payment.inventory..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAPackage("com.study.payment.order..");
+
+	@ArchTest
+	static final ArchRule commonDoesNotDependOnBusinessModules = noClasses().that()
+		.resideInAPackage("com.study.payment.common..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.order..", "com.study.payment.inventory..");
+
+	@ArchTest
+	static final ArchRule domainDoesNotDependOnOuterLayers = noClasses().that()
+		.resideInAPackage("..domain..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.*.api..", "com.study.payment.*.infra..",
+				"com.study.payment.*.application..");
+
+}
