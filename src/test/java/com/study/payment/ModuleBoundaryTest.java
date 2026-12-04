@@ -27,6 +27,20 @@ class ModuleBoundaryTest {
 				"com.study.payment.order.infra..");
 
 	@ArchTest
+	static final ArchRule pgImplementationsAreHidden = noClasses().that()
+		.resideOutsideOfPackage("com.study.payment.pg..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.pg.toss..", "com.study.payment.pg.mock..");
+
+	@ArchTest
+	static final ArchRule pgDoesNotDependOnBusinessModules = noClasses().that()
+		.resideInAPackage("com.study.payment.pg..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.order..", "com.study.payment.inventory..");
+
+	@ArchTest
 	static final ArchRule inventoryDoesNotDependOnOrder = noClasses().that()
 		.resideInAPackage("com.study.payment.inventory..")
 		.should()
@@ -38,7 +52,7 @@ class ModuleBoundaryTest {
 		.resideInAPackage("com.study.payment.common..")
 		.should()
 		.dependOnClassesThat()
-		.resideInAnyPackage("com.study.payment.order..", "com.study.payment.inventory..");
+		.resideInAnyPackage("com.study.payment.order..", "com.study.payment.inventory..", "com.study.payment.pg..");
 
 	@ArchTest
 	static final ArchRule domainDoesNotDependOnOuterLayers = noClasses().that()

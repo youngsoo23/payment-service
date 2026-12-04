@@ -1,7 +1,7 @@
 # S1 기본 결제 설계
 
 - 상태: **승인** (2026-12-02)
-- 관련 ADR: [0003 재고 모델](../adr/0003-stock-model.md), [0004 PG 타임아웃 처리](../adr/0004-pg-timeout-handling-s1.md), [0005 PG 클라이언트와 의존성](../adr/0005-pg-client-and-dependencies.md)
+- 관련 ADR: [0003 재고 모델](../adr/0003-stock-model.md), [0004 PG 타임아웃 처리](../adr/0004-pg-timeout-handling-s1.md), [0005 PG 클라이언트와 의존성](../adr/0005-pg-client-and-dependencies.md), [0006 PG 결과 분류](../adr/0006-pg-result-classification.md)
 - 원칙: S1은 정상 흐름이 동작하는 **단순한 버전**이다. 락과 캐시는 넣지 않는다. 의도적으로 순진하게 만들어 S3에서 병목과 정합성 문제를 실측으로 드러낸다.
 
 ## 1. 범위
@@ -24,7 +24,9 @@
 - 요청의 `amount`는 반드시 DB 주문 금액과 비교한다. 클라이언트 금액을 신뢰하지 않는다.
 - 프론트엔드는 범위 밖. `paymentKey`는 토스 문서의 테스트 도구로 발급해 수동 스모크 1회에 사용한다. 수동 테스트용 HTML은 만들지 않는다.
 - `PgClient`(confirm/get/cancel) 구현체는 `TossPgClient`, `MockPgClient`이며 프로필로 전환한다. CI는 Mock만 사용한다.
-- **구현 전 확인 필요**: 위 경로와 필드는 토스 공식 문서와 대조해 확정한다 (S1-2 시작 시점).
+- 명세 확인(2026-12-04, https://docs.tosspayments.com/reference): 위 세 경로와 Basic 인증이 문서와 일치한다. 승인은 인증 후 10분 안에 호출해야 하며, orderId는 6~64자(영숫자 `- _ =`), paymentKey와 cancelReason은 최대 200자다.
+- 문서에서 확인하지 못한 것: base URL(`https://api.tosspayments.com`으로 가정, 실제 호출로 미확인), 권장 read 타임아웃, 결과 불명 에러 코드 구분.
+- PG 결과 분류는 [ADR-0006](../adr/0006-pg-result-classification.md)을 따른다.
 
 ## 3. 도메인 모델
 
