@@ -12,6 +12,14 @@ spring:
   flyway:
     enabled: true
 
+pg:
+  toss:
+    # Used only with the 'toss' profile. Timeouts are initial values, not measured (revisit in S5).
+    base-url: https://api.tosspayments.com
+    secret-key: ${TOSS_SECRET_KEY:}
+    connect-timeout: 3s
+    read-timeout: 10s
+
 inventory:
   reservation-ttl: 10m
 
