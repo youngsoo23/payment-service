@@ -12,6 +12,9 @@ spring:
   flyway:
     enabled: true
 
+inventory:
+  reservation-ttl: 10m
+
 management:
   endpoints:
     web:
