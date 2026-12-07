@@ -27,6 +27,29 @@ class ModuleBoundaryTest {
 				"com.study.payment.order.infra..");
 
 	@ArchTest
+	static final ArchRule paymentIsUsedOnlyThroughApplication = noClasses().that()
+		.resideOutsideOfPackage("com.study.payment.payment..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("com.study.payment.payment.api..", "com.study.payment.payment.domain..",
+				"com.study.payment.payment.infra..");
+
+	@ArchTest
+	static final ArchRule lowerModulesDoNotDependOnPayment = noClasses().that()
+		.resideInAnyPackage("com.study.payment.order..", "com.study.payment.inventory..", "com.study.payment.pg..",
+				"com.study.payment.common..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAPackage("com.study.payment.payment..");
+
+	@ArchTest
+	static final ArchRule paymentDoesNotDependOnInventory = noClasses().that()
+		.resideInAPackage("com.study.payment.payment..")
+		.should()
+		.dependOnClassesThat()
+		.resideInAPackage("com.study.payment.inventory..");
+
+	@ArchTest
 	static final ArchRule pgImplementationsAreHidden = noClasses().that()
 		.resideOutsideOfPackage("com.study.payment.pg..")
 		.should()

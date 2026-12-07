@@ -1,14 +1,17 @@
 package com.study.payment.order.application;
 
+import com.study.payment.common.error.BusinessException;
+import com.study.payment.common.error.ErrorCode;
 import com.study.payment.inventory.application.InventoryApi;
 import com.study.payment.inventory.application.ProductInfo;
 import com.study.payment.order.domain.Order;
+import com.study.payment.order.domain.OrderStatus;
 import com.study.payment.order.infra.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class OrderService {
+public class OrderService implements OrderApi {
 
 	private final OrderRepository orderRepository;
 	private final InventoryApi inventoryApi;
@@ -25,6 +28,31 @@ public class OrderService {
 		Order order = orderRepository.save(Order.create(productId, product.price(), quantity));
 		inventoryApi.reserve(order.getId(), productId, quantity);
 		return new CreatedOrder(order.getOrderNo(), order.getAmount());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public OrderInfo getOrder(String orderNo) {
+		Order order = orderRepository.findByOrderNo(orderNo)
+			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+		return new OrderInfo(order.getId(), order.getOrderNo(), order.getAmount(),
+				order.getStatus() == OrderStatus.CREATED);
+	}
+
+	@Override
+	@Transactional
+	public void markPaid(long orderId) {
+		Order order = orderRepository.findById(orderId).orElseThrow();
+		order.pay();
+		inventoryApi.confirm(orderId, order.getProductId());
+	}
+
+	@Override
+	@Transactional
+	public void markFailed(long orderId) {
+		Order order = orderRepository.findById(orderId).orElseThrow();
+		order.fail();
+		inventoryApi.release(orderId, order.getProductId());
 	}
 
 }

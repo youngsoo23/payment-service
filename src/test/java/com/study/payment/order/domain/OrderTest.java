@@ -17,6 +17,16 @@ class OrderTest {
 	}
 
 	@Test
+	void paysOnlyOnceFromCreated() {
+		Order order = Order.create(1L, 10_000, 1);
+		order.pay();
+
+		assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
+		assertThatThrownBy(order::fail).isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(order::pay).isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
 	void rejectsAmountOverflow() {
 		assertThatThrownBy(() -> Order.create(1L, Long.MAX_VALUE, 2))
 			.isInstanceOf(ArithmeticException.class);
