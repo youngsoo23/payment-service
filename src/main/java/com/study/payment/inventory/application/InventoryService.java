@@ -55,6 +55,25 @@ class InventoryService implements InventoryApi {
 		reservationRepository.save(new StockReservation(orderId, quantity, clock.instant().plus(reservationTtl)));
 	}
 
+	@Override
+	public void confirm(long orderId, long productId) {
+		StockReservation reservation = findReservation(orderId);
+		reservation.confirm();
+		findStock(productId).confirm(reservation.getQuantity());
+	}
+
+	@Override
+	public void release(long orderId, long productId) {
+		StockReservation reservation = findReservation(orderId);
+		reservation.release();
+		findStock(productId).release(reservation.getQuantity());
+	}
+
+	private StockReservation findReservation(long orderId) {
+		return reservationRepository.findByOrderId(orderId)
+			.orElseThrow(() -> new IllegalStateException("no reservation for order " + orderId));
+	}
+
 	private Product findProduct(long productId) {
 		return productRepository.findById(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));

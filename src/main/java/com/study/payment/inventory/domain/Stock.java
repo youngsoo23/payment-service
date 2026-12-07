@@ -43,6 +43,24 @@ public class Stock extends BaseEntity {
 		reserved += quantity;
 	}
 
+	/** 선점한 수량을 판매로 확정한다. total은 변하지 않는다. */
+	public void confirm(int quantity) {
+		deductReserved(quantity);
+	}
+
+	/** 선점한 수량을 판매 가능 재고로 되돌린다. */
+	public void release(int quantity) {
+		deductReserved(quantity);
+		available += quantity;
+	}
+
+	private void deductReserved(int quantity) {
+		if (quantity <= 0 || quantity > reserved) {
+			throw new IllegalStateException("invalid quantity " + quantity + " for reserved " + reserved);
+		}
+		reserved -= quantity;
+	}
+
 	public int getTotal() {
 		return total;
 	}

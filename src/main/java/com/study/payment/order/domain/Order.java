@@ -48,6 +48,25 @@ public class Order extends BaseEntity {
 		return new Order(orderNo, productId, quantity, Math.multiplyExact(unitPrice, quantity));
 	}
 
+	public void pay() {
+		transitionFromCreated(OrderStatus.PAID);
+	}
+
+	public void fail() {
+		transitionFromCreated(OrderStatus.FAILED);
+	}
+
+	private void transitionFromCreated(OrderStatus next) {
+		if (status != OrderStatus.CREATED) {
+			throw new IllegalStateException("order cannot change from " + status + " to " + next);
+		}
+		status = next;
+	}
+
+	public Long getProductId() {
+		return productId;
+	}
+
 	public Long getId() {
 		return id;
 	}

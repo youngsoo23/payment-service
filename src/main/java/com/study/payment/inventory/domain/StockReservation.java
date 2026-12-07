@@ -37,6 +37,21 @@ public class StockReservation extends BaseEntity {
 		this.expiresAt = expiresAt;
 	}
 
+	public void confirm() {
+		transitionFromReserved(ReservationStatus.CONFIRMED);
+	}
+
+	public void release() {
+		transitionFromReserved(ReservationStatus.RELEASED);
+	}
+
+	private void transitionFromReserved(ReservationStatus next) {
+		if (status != ReservationStatus.RESERVED) {
+			throw new IllegalStateException("reservation cannot change from " + status + " to " + next);
+		}
+		status = next;
+	}
+
 	public int getQuantity() {
 		return quantity;
 	}

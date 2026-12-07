@@ -1,7 +1,7 @@
 # S1 기본 결제 설계
 
 - 상태: **승인** (2026-12-02)
-- 관련 ADR: [0003 재고 모델](../adr/0003-stock-model.md), [0004 PG 타임아웃 처리](../adr/0004-pg-timeout-handling-s1.md), [0005 PG 클라이언트와 의존성](../adr/0005-pg-client-and-dependencies.md), [0006 PG 결과 분류](../adr/0006-pg-result-classification.md)
+- 관련 ADR: [0003 재고 모델](../adr/0003-stock-model.md), [0004 PG 타임아웃 처리](../adr/0004-pg-timeout-handling-s1.md), [0005 PG 클라이언트와 의존성](../adr/0005-pg-client-and-dependencies.md), [0006 PG 결과 분류](../adr/0006-pg-result-classification.md), [0007 주문당 결제 1건](../adr/0007-one-payment-per-order.md)
 - 원칙: S1은 정상 흐름이 동작하는 **단순한 버전**이다. 락과 캐시는 넣지 않는다. 의도적으로 순진하게 만들어 S3에서 병목과 정합성 문제를 실측으로 드러낸다.
 
 ## 1. 범위
@@ -49,7 +49,7 @@ Payment: READY → IN_PROGRESS → DONE → (PARTIAL_CANCELED | CANCELED)
 | `stock` | product_id(PK), total, available, reserved |
 | `orders` | id, order_no(unique, PG orderId), product_id, quantity, amount, status, created_at |
 | `stock_reservation` | id, order_id, quantity, status(RESERVED/CONFIRMED/RELEASED), expires_at |
-| `payment` | id, order_id, payment_key(unique), amount, canceled_amount, status, method, approved_at |
+| `payment` | id, order_id(unique), payment_key(unique), amount, canceled_amount, status, method, approved_at |
 | `payment_history` | id, payment_id, type(CONFIRM/CANCEL), amount, from_status, to_status, pg_response(jsonb), created_at |
 
 재고는 `stock.available`을 읽고 수정하는 방식(read-modify-write)이다. 초과 판매 가능성은 알려진 한계이며 S3에서 재현하고 S4에서 개선한다 (ADR-0003).
@@ -73,7 +73,7 @@ Payment: READY → IN_PROGRESS → DONE → (PARTIAL_CANCELED | CANCELED)
 2. PG confirm 호출 (TX 밖)
 3. [TX2] 성공: Payment DONE, Order PAID, 재고 CONFIRMED, 이력 기록
         실패(PG 거절): Payment FAILED, Order FAILED, 재고 복구, 이력 기록
-        타임아웃: IN_PROGRESS 유지 + 로그 (ADR-0004)
+        결과 불명: IN_PROGRESS 유지 + 로그, 202 응답 (ADR-0004)
 ```
 PG 호출 중에 DB 커넥션을 쥐지 않기 위해 TX를 둘로 나눈다. 이후 S5 커넥션 풀 개선 비교의 전제가 된다.
 
